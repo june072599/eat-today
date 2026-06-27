@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今天吃什么？🍜</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#0f0f13;--s:#1a1a22;--s2:#22222e;--b:#2e2e3e;--a:#ff6b35;--a2:#ffd166;--g:#06d6a0;--p:#a855f7;--t:#f0eff4;--m:#8887a0;--c:#1e1e28;}
+body{font-family:"Plus Jakarta Sans",sans-serif;background:var(--bg);color:var(--t);min-height:100vh;}
+.hdr{padding:16px 16px 0;display:flex;justify-content:space-between;align-items:center;}
+.logo{font-size:19px;font-weight:800;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.lbtn{background:var(--s2);border:1.5px solid var(--b);color:var(--t);font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px;cursor:pointer;}
+/* LOC BAR */
+.lbar{margin:12px 16px 0;background:var(--s);border:1px solid var(--b);border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px;}
+.lf{font-size:22px;flex-shrink:0;}.li{flex:1;}
+.ll{font-size:10px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;}
+.ln{font-size:13px;font-weight:700;margin-top:2px;}
+.lc{background:var(--s2);border:1px solid var(--b);color:var(--m);font-family:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:10px;cursor:pointer;white-space:nowrap;}
+/* FILTERS */
+.body{padding:16px;}
+.ttl{font-size:17px;font-weight:800;margin-bottom:14px;}.ttl span{color:var(--a);}
+.fg{margin-bottom:16px;}
+.fl{font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{padding:7px 12px;border-radius:20px;border:1.5px solid var(--b);background:var(--s);color:var(--m);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff;}
+/* BUDGET */
+.bv{text-align:center;margin-bottom:10px;}
+.bnum{font-size:26px;font-weight:800;color:var(--a2);}
+.bnum small{font-size:12px;color:var(--m);font-weight:500;}
+.btier{display:inline-block;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-top:6px;border:1px solid;}
+.str{padding:6px 0;}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--a);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--a);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--a);border:3px solid var(--bg);cursor:pointer;}
+.bmarks{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-top:4px;}
+/* BUTTONS */
+.btn{width:100%;padding:14px;border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;}
+.btn:active{transform:scale(.98);}
+.bno{background:linear-gradient(135deg,var(--a),#ff8c42);}
+.bpu{background:linear-gradient(135deg,#7c3aed,var(--p));}
+.or{display:flex;align-items:center;gap:8px;margin:10px 0;}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--b);}
+.or span{font-size:11px;color:var(--m);font-weight:600;}
+/* RESULTS */
+.res{margin-top:16px;}
+.divhr{height:1px;background:var(--b);margin:14px 0;}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:15px;margin-bottom:12px;animation:fu .3s ease both;}
+.card:nth-child(2){animation-delay:.08s;}.card:nth-child(3){animation-delay:.16s;}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.cn{font-size:15px;font-weight:800;flex:1;margin-right:10px;line-height:1.3;}
+.cright{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;}
+.cstars{font-size:12px;color:var(--a2);font-weight:700;}
+.crating{font-size:10px;color:var(--m);}
+.carea{font-size:11px;background:rgba(255,107,53,.1);color:var(--a);padding:3px 9px;border-radius:6px;font-weight:700;display:inline-block;margin-bottom:8px;}
+.ctags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.ctag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--s2);color:var(--m);}
+.ctag.hl{background:rgba(255,107,53,.15);color:var(--a);}
+.cdesc{font-size:12px;color:var(--m);line-height:1.6;margin-bottom:10px;}
+.chi{background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.2);border-radius:8px;padding:7px 10px;font-size:11px;color:var(--a2);font-weight:600;margin-bottom:10px;}
+.cft{display:flex;align-items:center;justify-content:space-between;}
+.cprice{font-size:12px;font-weight:700;color:var(--g);}
+.cmap{background:var(--s2);border:1px solid var(--b);color:var(--t);font-family:inherit;font-size:11px;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;}
+/* QUIZ MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;overflow-y:auto;padding:16px;}
+.mi{max-width:480px;margin:0 auto;}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.mt{font-size:16px;font-weight:800;}
+.mc{background:var(--s2);border:1px solid var(--b);color:var(--m);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;font-family:inherit;}
+.qpb{height:4px;background:var(--b);border-radius:4px;overflow:hidden;margin-top:6px;}
+.qpf{height:100%;background:linear-gradient(90deg,#7c3aed,var(--p));border-radius:4px;transition:width .3s;}
+.qqc{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:20px;text-align:center;margin-bottom:14px;}
+.qqi{font-size:32px;margin-bottom:10px;}
+.qqt{font-size:16px;font-weight:800;line-height:1.4;}
+.qos{display:flex;flex-direction:column;gap:8px;}
+.qo{width:100%;padding:13px 16px;background:var(--s2);border:1.5px solid var(--b);border-radius:12px;color:var(--t);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;}
+.qo:active{border-color:var(--p);}
+.qbk{width:100%;margin-top:10px;padding:8px;background:transparent;border:none;color:var(--m);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+/* LOC MODAL */
+.lmod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:300;overflow-y:auto;padding:16px;}
+.linn{max-width:480px;margin:0 auto;}
+.lmhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.lmtitle{font-size:16px;font-weight:800;}
+.lmclose{background:var(--s2);border:1px solid var(--b);color:var(--m);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;font-family:inherit;}
+.lbread{display:flex;align-items:center;gap:6px;margin-bottom:10px;min-height:20px;flex-wrap:wrap;}
+.lbbtn{background:none;border:none;color:var(--a);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:0;}
+.lswrap{position:relative;margin-bottom:12px;}
+.lsico{position:absolute;left:12px;top:11px;font-size:14px;pointer-events:none;}
+.lsinp{width:100%;background:var(--s);border:1.5px solid var(--b);border-radius:10px;padding:10px 12px 10px 36px;color:var(--t);font-family:inherit;font-size:13px;outline:none;}
+.llist{max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:5px;}
+.litem{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--s);border:1.5px solid var(--b);border-radius:12px;cursor:pointer;}
+.litem:active{border-color:var(--a);}
+.liflag{font-size:22px;flex-shrink:0;}.liico{font-size:18px;flex-shrink:0;}
+.limain{font-size:13px;font-weight:700;flex:1;}
+.lisub{font-size:10px;color:var(--m);margin-top:1px;}
+.liarr{color:var(--m);font-size:13px;flex-shrink:0;}
+.liall{background:rgba(255,107,53,.08);border-color:rgba(255,107,53,.3);}
+.liall .limain{color:var(--a);}
+.lcont{font-size:10px;font-weight:800;color:var(--m);text-transform:uppercase;letter-spacing:.08em;padding:8px 4px 5px;}
+.disc{font-size:10px;color:var(--m);text-align:center;padding:8px 16px 20px;opacity:.6;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo" id="logo">🍜 今天吃什么？</div>
+  <button class="lbtn" id="lbtn" onclick="tgLang()">🌐 EN</button>
+</div>
+<div class="lbar">
+  <div class="lf" id="locFlag">🇲🇾</div>
+  <div class="li">
+    <div class="ll" id="locLabel">目前位置 / Location</div>
+    <div class="ln" id="locName">马来西亚 · Selangor · Puchong</div>
+  </div>
+  <button class="lc" id="locChgBtn" onclick="openLoc()">换地方 ▾</button>
+</div>
+<div class="body">
+  <div class="ttl" id="ttl">帮我找 <span>好吃的</span> 🔥</div>
+  <div class="fg">
+    <div class="fl" id="fbl">💰 每人预算 Budget Per Pax</div>
+    <div class="bv">
+      <div class="bnum" id="bdisp">RM 30 <small>/ pax</small></div>
+      <div class="btier" id="btier" style="background:rgba(6,214,160,.1);color:var(--g);border-color:rgba(6,214,160,.25);">🏪 Kopitiam / Street Food</div>
+    </div>
+    <div class="str"><input type="range" id="bslider" min="5" max="5000" value="30" step="5"></div>
+    <div class="bmarks"><span>RM5</span><span>RM50</span><span>RM200</span><span>RM500</span><span>RM1k</span><span>RM5k</span></div>
+  </div>
+  <div class="fg"><div class="fl" id="fvl">🏠 用餐环境 Vibe</div><div class="chips">
+    <button class="chip" data-g="vibe" data-v="kopitiam">🏪 Kopitiam</button>
+    <button class="chip" data-g="vibe" data-v="foodcourt">🍱 Food Court</button>
+    <button class="chip" data-g="vibe" data-v="mamak">🌙 Mamak</button>
+    <button class="chip" data-g="vibe" data-v="restaurant">🍽️ Restaurant</button>
+    <button class="chip" data-g="vibe" data-v="cafe">🌿 Cafe</button>
+    <button class="chip" data-g="vibe" data-v="finedining">✨ Fine Dining</button>
+    <button class="chip" data-g="vibe" data-v="omakase">🍱 Omakase</button>
+    <button class="chip" data-g="vibe" data-v="drivethrough">🚗 Drive-Thru</button>
+    <button class="chip" data-g="vibe" data-v="takeaway">🥡 Takeaway</button>
+    <button class="chip" data-g="vibe" data-v="rooftop">🌆 Rooftop</button>
+    <button class="chip" data-g="vibe" data-v="alfresco">🏖️ Al-fresco</button>
+  </div></div>
+  <div class="fg"><div class="fl" id="fol">👥 场合 Occasion</div><div class="chips">
+    <button class="chip" data-g="occ" data-v="couple">💑 情侣约会</button>
+    <button class="chip" data-g="occ" data-v="friends">🧑‍🤝‍🧑 朋友聚会</button>
+    <button class="chip" data-g="occ" data-v="family">👨‍👩‍👧 家庭聚餐</button>
+    <button class="chip" data-g="occ" data-v="colleagues">👔 同事聚餐</button>
+    <button class="chip" data-g="occ" data-v="solo">🧍 一个人吃</button>
+    <button class="chip" data-g="occ" data-v="birthday">🎂 生日庆祝</button>
+    <button class="chip" data-g="occ" data-v="business">💼 商务宴请</button>
+  </div></div>
+  <div class="fg"><div class="fl" id="ffl">⚡ 快餐 Fast Food</div><div class="chips">
+    <button class="chip" data-g="ff" data-v="mcdonalds">🍔 McDonald's</button>
+    <button class="chip" data-g="ff" data-v="kfc">🍗 KFC</button>
+    <button class="chip" data-g="ff" data-v="burgerking">🍔 Burger King</button>
+    <button class="chip" data-g="ff" data-v="pizzahut">🍕 Pizza Hut</button>
+    <button class="chip" data-g="ff" data-v="dominos">🍕 Domino's</button>
+    <button class="chip" data-g="ff" data-v="subway">🥪 Subway</button>
+    <button class="chip" data-g="ff" data-v="marrybrown">🐔 Marrybrown</button>
+    <button class="chip" data-g="ff" data-v="texaschicken">🍗 Texas Chicken</button>
+    <button class="chip" data-g="ff" data-v="oldtown">☕ Old Town White Coffee</button>
+    <button class="chip" data-g="ff" data-v="papparich">🍜 PappaRich</button>
+  </div></div>
+  <div class="fg"><div class="fl" id="fml">🏪 便利店 & 超市 Mart</div><div class="chips">
+    <button class="chip" data-g="mart" data-v="7eleven">🟢 7-Eleven</button>
+    <button class="chip" data-g="mart" data-v="99speedmart">🔴 99 Speedmart</button>
+    <button class="chip" data-g="mart" data-v="familymart">🏪 FamilyMart</button>
+    <button class="chip" data-g="mart" data-v="mynews">🛒 MyNews</button>
+    <button class="chip" data-g="mart" data-v="kkmart">🟡 KK Super Mart</button>
+    <button class="chip" data-g="mart" data-v="lotus">🏬 Lotus's</button>
+    <button class="chip" data-g="mart" data-v="aeon">🛒 Aeon</button>
+    <button class="chip" data-g="mart" data-v="jayagrocer">🛍️ Jaya Grocer</button>
+    <button class="chip" data-g="mart" data-v="villagegrocer">🥦 Village Grocer</button>
+    <button class="chip" data-g="mart" data-v="bilabila">🛒 Bila Bila Mart</button>
+  </div></div>
+  <div class="fg"><div class="fl" id="fcl">🌏 口味偏好 Cuisine</div><div class="chips">
+    <button class="chip" data-g="cuisine" data-v="malay">🇲🇾 马来餐</button>
+    <button class="chip" data-g="cuisine" data-v="chinese">🍜 华人美食</button>
+    <button class="chip" data-g="cuisine" data-v="indian">🍛 印度餐</button>
+    <button class="chip" data-g="cuisine" data-v="japanese">🍣 日本料理</button>
+    <button class="chip" data-g="cuisine" data-v="korean">🍜 韩国料理</button>
+    <button class="chip" data-g="cuisine" data-v="western">🍕 西餐</button>
+    <button class="chip" data-g="cuisine" data-v="italian">🍝 意大利</button>
+    <button class="chip" data-g="cuisine" data-v="fusion">🌮 Fusion</button>
+    <button class="chip" data-g="cuisine" data-v="healthy">🥗 健康轻食</button>
+    <button class="chip" data-g="cuisine" data-v="dimsum">🥟 点心</button>
+  </div></div>
+  <button class="btn bno" id="findbtn" onclick="findFood()">🔍 帮我找餐厅</button>
+  <div class="or"><span id="ortxt">或者</span></div>
+  <button class="btn bpu" onclick="openQuiz()">🎲 不知道吃什么？帮我完全决定！</button>
+  <div id="results" class="res"></div>
+</div>
+<div class="disc" id="disc">推荐仅供参考 · 实际价格与营业时间请自行确认 · 祝用餐愉快 😊</div>
+
+<div class="modal" id="qmodal">
+  <div class="mi">
+    <div class="mhd"><div class="mt" id="qmtitle">🎲 让我来帮你决定！</div><button class="mc" onclick="closeQuiz()">✕</button></div>
+    <div id="qbody"></div>
+  </div>
+</div>
+<div class="lmod" id="locMod">
+  <div class="linn">
+    <div class="lmhd"><div class="lmtitle" id="locModTitle">📍 选择地点</div><button class="lmclose" onclick="closeLoc()">✕</button></div>
+    <div class="lbread" id="locBread"></div>
+    <div class="lswrap"><span class="lsico">🔍</span><input class="lsinp" id="locSearch" placeholder="搜索..." oninput="renderLoc()"></div>
+    <div class="llist" id="locList"></div>
+  </div>
+</div>
+
+<script>
+var LANG="zh";
+var QUIZ_STEP=0,QUIZ_ANS=[];
+var LOC={flag:"🇲🇾",name:"马来西亚",state:"Selangor",city:"Puchong",currency:"RM",min:5,max:5000};
+
+// ── DB: Each entry is a real restaurant ──────────────────────
+var DB=[
+  // PUCHONG
+  {n:"Kafé Meraki",e:"☕",area:["Puchong","Bandar Puteri"],tags:["Cafe","意大利面","独自用餐"],vibe:["cafe","restaurant"],cuisine:["western","italian","fusion"],occ:["solo","couple","friends"],bmin:18,bmax:60,r:"4.3",desc:"Puchong IOI 附近温馨咖啡馆，经典意大利面与烤饭，环境安静适合一人用餐。",hi:"奶油蘑菇意大利面口碑极佳",price:"RM 18–28",s:"Kafé Meraki Puchong"},
+  {n:"The Owls Cafe",e:"🦉",area:["Puchong","Bandar Puteri"],tags:["西式轻食","网红咖啡馆","意大利面"],vibe:["cafe"],cuisine:["western","italian"],occ:["solo","couple","friends","birthday"],bmin:18,bmax:55,r:"4.4",desc:"Puchong 知名打卡咖啡馆，多款意式 pasta 与焗饭，装潢精致，一人座位充足。",hi:"番茄肉酱面配手工面包，套餐含饮料超值",price:"RM 18–28",s:"The Owls Cafe Puchong"},
+  {n:"Village Park Puchong",e:"🍛",area:["Puchong","Bandar Puteri"],tags:["Nasi Lemak","马来餐","早餐"],vibe:["restaurant","kopitiam"],cuisine:["malay"],occ:["solo","family","friends","colleagues"],bmin:8,bmax:25,r:"4.3",desc:"Village Park Puchong 分店，招牌 Nasi Lemak 配炸鸡，本地人早餐首选！",hi:"配炸鸡腿版本最过瘾",price:"RM 8–20",s:"Village Park Puchong"},
+  {n:"Nasi Lemak Pak Ali Puchong",e:"🍛",area:["Puchong","Puchong Perdana"],tags:["Nasi Lemak","马来餐","街头小吃"],vibe:["kopitiam","takeaway"],cuisine:["malay"],occ:["solo","family","colleagues"],bmin:4,bmax:12,r:"4.2",desc:"Puchong 人气 Nasi Lemak 摊，椰浆饭香，参巴自制，早餐最满足。",hi:"早上 8 时前去才抢得到炸鸡腿",price:"RM 4–12",s:"Nasi Lemak Puchong"},
+  {n:"BKT Puchong Perdana",e:"🍖",area:["Puchong","Puchong Perdana"],tags:["肉骨茶","华人美食","早午餐"],vibe:["kopitiam","restaurant"],cuisine:["chinese"],occ:["family","friends","solo"],bmin:18,bmax:45,r:"4.1",desc:"Puchong Perdana 老字号肉骨茶，猪骨炖得软嫩入味，汤底香浓，配油条最完美。",hi:"汤底免费续，多喝几碗！",price:"RM 20–35",s:"Bak Kut Teh Puchong Perdana"},
+  {n:"Restoran Wantan Mee Puchong",e:"🍜",area:["Puchong","Puchong Jaya"],tags:["云吞面","华人美食","Kopitiam"],vibe:["kopitiam"],cuisine:["chinese"],occ:["solo","family","friends"],bmin:6,bmax:16,r:"4.1",desc:"Puchong 老字号云吞面档，汤底清甜，云吞皮薄馅足，当地人早餐首选。",hi:"干捞版加辣椒更香",price:"RM 6–14",s:"Wantan Mee Puchong Jaya"},
+  {n:"Mamak Puchong 24hr",e:"🫓",area:["Puchong","IOI","Puchong Perdana"],tags:["Mamak","Roti Canai","24小时"],vibe:["mamak","takeaway"],cuisine:["indian"],occ:["solo","friends","family"],bmin:3,bmax:20,r:"3.9",desc:"Puchong 24小时营业的 Mamak，Roti Canai、Mee Goreng、Teh Tarik 应有尽有。",hi:"Roti Bom 配 Dhal 是隐藏版必点",price:"RM 3–18",s:"Mamak Puchong 24 hour"},
+  {n:"Kim Gary Puchong",e:"🍝",area:["Puchong","IOI Mall"],tags:["港式茶餐厅","西式","家庭"],vibe:["restaurant"],cuisine:["chinese","western","fusion"],occ:["family","friends","couple","colleagues"],bmin:15,bmax:50,r:"4.0",desc:"香港茶餐厅连锁，焗猪扒饭、炒蛋治、港式奶茶，适合家庭和朋友聚餐。",hi:"焗猪扒饭配港式奶茶是经典组合",price:"RM 15–35",s:"Kim Gary Puchong"},
+  {n:"Sushi King IOI Mall Puchong",e:"🍣",area:["Puchong","IOI Mall"],tags:["日本料理","寿司","回转寿司"],vibe:["restaurant"],cuisine:["japanese"],occ:["family","friends","couple"],bmin:15,bmax:60,r:"3.9",desc:"IOI Mall 内回转寿司，价格亲民，适合家庭聚餐或朋友轻松用餐。",hi:"Bonanza 促销期间最划算",price:"RM 15–45",s:"Sushi King IOI Mall Puchong"},
+  {n:"Secret Recipe Puchong",e:"🎂",area:["Puchong","IOI Mall","Puchong Perdana"],tags:["Cafe","蛋糕","庆生"],vibe:["cafe","restaurant"],cuisine:["western","fusion"],occ:["birthday","couple","friends","family"],bmin:20,bmax:70,r:"4.0",desc:"人气蛋糕连锁，Chocolate Indulgence 蛋糕是招牌，适合庆生或轻食聚会。",hi:"生日当天出示 IC 享优惠",price:"RM 22–45",s:"Secret Recipe Puchong"},
+  {n:"Fatty Crab Puchong",e:"🦀",area:["Puchong","Puchong Perdana"],tags:["海鲜","螃蟹","聚餐"],vibe:["restaurant","alfresco"],cuisine:["chinese","malay"],occ:["family","birthday","friends","business"],bmin:60,bmax:200,r:"4.2",desc:"Puchong 人气海鲜餐厅，奶油螃蟹、辣椒螃蟹鲜嫩入味，家庭聚餐首选。",hi:"奶油螃蟹要叫多些馒头来蘸汁",price:"RM 80–150 per pax",s:"Fatty Crab Puchong"},
+  {n:"Haidilao IOI City Mall",e:"🫕",area:["Puchong","IOI City Mall","Putrajaya"],tags:["火锅","聚餐","高档"],vibe:["restaurant"],cuisine:["chinese"],occ:["family","friends","birthday","couple"],bmin:60,bmax:150,r:"4.5",desc:"IOI City Mall 顶级火锅，服务一流，自助小食免费，值得等！",hi:"等位时有免费小食和美甲服务！",price:"RM 60–120 per pax",s:"Haidilao IOI City Mall Puchong"},
+  {n:"Nando's Puchong IOI",e:"🐓",area:["Puchong","IOI Mall"],tags:["葡式烤鸡","西式","辣"],vibe:["restaurant"],cuisine:["western","fusion"],occ:["friends","family","couple"],bmin:25,bmax:70,r:"4.1",desc:"IOI Mall 内的 Nando's，招牌 PERi-PERi 葡式烤鸡，辣度可自选。",hi:"Extra Hot 是真的辣，建议点 Medium 入门",price:"RM 28–55",s:"Nando's Puchong IOI Mall"},
+  {n:"OldTown White Coffee Puchong",e:"☕",area:["Puchong","IOI Mall","Puchong Perdana"],tags:["白咖啡","早餐","本地连锁"],vibe:["cafe","kopitiam"],cuisine:["chinese"],occ:["solo","colleagues","family","friends"],ff:["oldtown"],bmin:10,bmax:30,r:"4.0",desc:"大马白咖啡连锁，拉白咖啡配半熟蛋和咖椰土司，Puchong 多个分店方便。",hi:"Nasi Lemak + Teh Tarik 最经典组合",price:"RM 12–28",s:"Old Town White Coffee Puchong"},
+  {n:"PappaRich Puchong",e:"🍜",area:["Puchong","IOI Mall","Bandar Puteri"],tags:["本地连锁","早餐","Kopitiam风"],vibe:["cafe","kopitiam"],cuisine:["chinese","malay"],occ:["solo","family","colleagues","friends"],ff:["papparich"],bmin:12,bmax:38,r:"4.0",desc:"Puchong 多个分店的本地连锁 Kopitiam，Curry Laksa、Ipoh Hor Fun 都好吃。",hi:"Nasi Lemak + Teh Ais 最佳搭配",price:"RM 14–32",s:"PappaRich Puchong"},
+  {n:"McDonald's Puchong",e:"🍔",area:["Puchong","IOI Mall","Puchong Perdana","Bandar Puteri"],tags:["快餐","Drive-Thru","24小时"],vibe:["drivethrough","takeaway","restaurant"],cuisine:[],ff:["mcdonalds"],occ:["solo","family","friends"],bmin:8,bmax:30,r:"3.8",desc:"Puchong 多个分店包含 Drive-Thru，麦辣鸡腿堡和薯条经典，24小时营业。",hi:"App 优惠码每天更新，省 RM2–5",price:"RM 10–25",s:"McDonald's Puchong"},
+  {n:"KFC Puchong",e:"🍗",area:["Puchong","IOI Mall","Puchong Perdana"],tags:["快餐","炸鸡","Drive-Thru"],vibe:["drivethrough","takeaway","restaurant"],cuisine:[],ff:["kfc"],occ:["solo","family","friends"],bmin:8,bmax:30,r:"3.9",desc:"Puchong 分店 KFC，Original Recipe 炸鸡配 Coleslaw，Drive-Thru 方便快捷。",hi:"Zinger Burger 辣得够劲，配 Whipped Potato",price:"RM 10–28",s:"KFC Puchong"},
+  {n:"FamilyMart IOI Mall Puchong",e:"🏪",area:["Puchong","IOI Mall"],tags:["便利店","日式","网红打卡"],vibe:["takeaway"],cuisine:[],mart:["familymart"],occ:["solo","couple"],bmin:5,bmax:20,r:"4.1",desc:"IOI Mall 内日式便利店，软冰淇淋超网红，饭团和关东煮种类丰富！",hi:"抹茶霜淇淋是网红必打卡",price:"RM 6–20",s:"FamilyMart IOI Mall Puchong"},
+  {n:"7-Eleven Puchong",e:"🟢",area:["Puchong"],tags:["便利店","24小时","随手买"],vibe:["takeaway"],cuisine:[],mart:["7eleven"],occ:["solo"],bmin:3,bmax:15,r:"3.7",desc:"Puchong 全区 24小时便利店，关东煮、热狗、饭团、即食食品一应俱全。",hi:"关东煮一套 RM5 左右超值",price:"RM 4–15",s:"7-Eleven Puchong"},
+  {n:"99 Speedmart Puchong",e:"🔴",area:["Puchong","Puchong Perdana","Puchong Jaya"],tags:["便利店","超市","日用品"],vibe:["takeaway"],cuisine:[],mart:["99speedmart"],occ:["solo","family"],bmin:3,bmax:20,r:"4.0",desc:"Puchong 全区分店最多的迷你超市，买零食、饮料、日用品最实惠。",hi:"自有品牌矿泉水和零食价格最低",price:"RM 5–20",s:"99 Speedmart Puchong"},
+  // PUCHONG - KOREAN & MORE
+  {n:"Honey Pig Korean BBQ Puchong",e:"🥩",area:["Puchong","IOI Mall","Bandar Puteri"],tags:["韩国料理","烤肉","聚餐"],vibe:["restaurant"],cuisine:["korean"],occ:["friends","couple","birthday","family"],bmin:40,bmax:120,r:"4.2",desc:"Puchong 韩式烤肉餐厅，猪五花和牛肉配生菜包，边烤边聊气氛超好！",hi:"三层肉加蒜片和辣酱，完美一口",price:"RM 45–90 per pax",s:"Korean BBQ Puchong"},
+  {n:"Samgyupsal Korean BBQ Puchong",e:"🍖",area:["Puchong","Puchong Perdana"],tags:["韩国料理","三层肉","烤肉"],vibe:["restaurant"],cuisine:["korean"],occ:["friends","couple","birthday"],bmin:35,bmax:100,r:"4.1",desc:"Puchong Perdana 韩式三层肉烤肉，部队锅和炸鸡也有，韩剧追剧必吃！",hi:"炸鸡配啤酒是最强组合",price:"RM 40–80 per pax",s:"Samgyupsal Puchong"},
+  {n:"Seoul Garden IOI Mall Puchong",e:"🍲",area:["Puchong","IOI Mall"],tags:["韩国料理","自助","火锅"],vibe:["restaurant"],cuisine:["korean"],occ:["family","friends","birthday"],bmin:30,bmax:70,r:"3.9",desc:"IOI Mall 内的 Seoul Garden 自助韩式烤肉，食材丰富，适合大人小孩一起吃。",hi:"自助价格约 RM38–48，记得叫满",price:"RM 38–55 per pax",s:"Seoul Garden IOI Mall Puchong"},
+  {n:"Oppa Korean BBQ Puchong",e:"🔥",area:["Puchong","Bandar Puteri"],tags:["韩国料理","烤肉","网红"],vibe:["restaurant"],cuisine:["korean"],occ:["couple","friends","birthday"],bmin:40,bmax:100,r:"4.2",desc:"Puchong 网红韩式烤肉，无限小菜配烤肉，部队锅和辣炒年糕也很赞。",hi:"无限小菜续碟不额外收费！",price:"RM 45–85 per pax",s:"Oppa Korean BBQ Puchong"},
+  // PUCHONG - JAPANESE
+  {n:"Ichiban Boshi IOI Mall Puchong",e:"🍣",area:["Puchong","IOI Mall"],tags:["日本料理","拉面","定食"],vibe:["restaurant"],cuisine:["japanese"],occ:["family","friends","couple","solo"],bmin:20,bmax:70,r:"4.0",desc:"IOI Mall 日式连锁，拉面、定食、寿司套餐选择多，性价比不错。",hi:"Spicy Miso Ramen 是招牌",price:"RM 22–50",s:"Ichiban Boshi IOI Mall Puchong"},
+  {n:"Suki-Ya IOI City Mall",e:"🍲",area:["Puchong","IOI City Mall","Putrajaya"],tags:["日式火锅","寿喜烧","聚餐"],vibe:["restaurant"],cuisine:["japanese"],occ:["family","friends","couple"],bmin:40,bmax:100,r:"4.3",desc:"IOI City Mall 日式涮涮锅，新鲜食材自助涮，汤底选择多，家庭聚餐好选择。",hi:"Buffet 版本更划算，叫多也不怕",price:"RM 45–85 per pax",s:"Suki-Ya IOI City Mall Puchong"},
+  // PUCHONG - WESTERN / CASUAL
+  {n:"Manhattan Fish Market Puchong",e:"🐟",area:["Puchong","IOI Mall"],tags:["西式","海鲜","Fish & Chips"],vibe:["restaurant"],cuisine:["western"],occ:["family","friends","couple"],bmin:25,bmax:70,r:"4.0",desc:"IOI Mall 内的美式海鲜餐厅，Fish & Chips、Crispy Calamari，适合家庭聚餐。",hi:"The Captain's Platter 超值多人份",price:"RM 28–55",s:"Manhattan Fish Market Puchong"},
+  {n:"Tony Roma's Puchong",e:"🥩",area:["Puchong","IOI City Mall"],tags:["西式","肋排","牛排"],vibe:["restaurant"],cuisine:["western"],occ:["family","birthday","couple","colleagues"],bmin:50,bmax:150,r:"4.1",desc:"IOI City Mall 内美式肋排餐厅，慢烤肋排软嫩入骨，生日聚餐高档之选。",hi:"Original Baby Back Ribs 是招牌，必点",price:"RM 55–120 per pax",s:"Tony Roma's Puchong IOI City Mall"},
+  {n:"The Manhattan FISH MARKET IOI",e:"🍤",area:["Puchong","IOI City Mall"],tags:["西式","海鲜","家庭"],vibe:["restaurant"],cuisine:["western"],occ:["family","friends"],bmin:30,bmax:80,r:"4.0",desc:"IOI City Mall 西式海鲜餐厅，套餐附汤和饮料，适合家庭和轻松聚餐。",hi:"Crispy Fish Sandwich 配薯条超满足",price:"RM 32–65",s:"Manhattan Fish Market IOI City Mall"},
+  // SUBANG / PJ - KOREAN & JAPANESE
+  {n:"Honey Pig Korean BBQ SS2",e:"🥩",area:["Petaling Jaya","SS2","Subang Jaya"],tags:["韩国料理","烤肉","聚餐"],vibe:["restaurant"],cuisine:["korean"],occ:["friends","couple","birthday"],bmin:40,bmax:120,r:"4.3",desc:"SS2 韩式烤肉老字号，猪五花和牛肋条新鲜，小菜免费续，气氛热闹。",hi:"三层肉先烤至金黄再包生菜，完美",price:"RM 45–90 per pax",s:"Honey Pig Korean BBQ PJ"},
+  {n:"Seoul Garden 1 Utama",e:"🍲",area:["Petaling Jaya","PJ","1 Utama"],tags:["韩国料理","自助","烤肉"],vibe:["restaurant"],cuisine:["korean"],occ:["family","friends","birthday"],bmin:30,bmax:70,r:"3.9",desc:"1 Utama 内 Seoul Garden 自助韩式烤肉，食材丰富，适合大人小孩一起用餐。",hi:"自助约 RM38–48，多叫多吃才划算",price:"RM 38–55 per pax",s:"Seoul Garden 1 Utama PJ"},
+  {n:"Rakuzen Japanese Restaurant PJ",e:"🍣",area:["Petaling Jaya","PJ","The Curve"],tags:["日本料理","正宗","定食"],vibe:["restaurant"],cuisine:["japanese"],occ:["couple","family","business","birthday"],bmin:40,bmax:120,r:"4.2",desc:"The Curve 内日式料理，新鲜刺身、寿司套餐、鳗鱼饭，约会和正式聚餐首选。",hi:"Unagi Don 鳗鱼饭是招牌，必点",price:"RM 45–100 per pax",s:"Rakuzen The Curve PJ"},
+  // BANGSAR / KL - KOREAN
+  {n:"Bulgogi Brothers KLCC",e:"🥩",area:["KLCC","KL","Bukit Bintang"],tags:["韩国料理","烤肉","高档"],vibe:["restaurant","finedining"],cuisine:["korean"],occ:["business","couple","birthday","friends"],bmin:60,bmax:150,r:"4.2",desc:"KLCC 高档韩式烤肉，韩国直送牛肉和猪肉，装潢精致，适合商务宴请。",hi:"Wagyu 和牛烤肉是亮点，值得试",price:"RM 70–130 per pax",s:"Bulgogi Brothers KLCC"},
+  {n:"Nanta Korean Restaurant Mont Kiara",e:"🍜",area:["Mont Kiara","Sri Hartamas","KL"],tags:["韩国料理","部队锅","炸鸡"],vibe:["restaurant"],cuisine:["korean"],occ:["friends","couple","family"],bmin:30,bmax:100,r:"4.1",desc:"Mont Kiara 韩国料理，部队锅、炸鸡、辣炒年糕都有，周边韩国人聚集区必去。",hi:"Budae Jjigae 部队锅配泡面，超满足",price:"RM 35–80 per pax",s:"Nanta Korean Mont Kiara"},
+  {n:"Maru Korean BBQ Damansara",e:"🔥",area:["Petaling Jaya","Damansara","PJ"],tags:["韩国料理","烤肉","聚餐"],vibe:["restaurant"],cuisine:["korean"],occ:["friends","couple","birthday"],bmin:40,bmax:110,r:"4.2",desc:"Damansara 韩式烤肉，食材新鲜，烤炉更换频繁，服务贴心，聚餐好去处。",hi:"牛五花比猪五花更香，两种都点！",price:"RM 45–90 per pax",s:"Maru Korean BBQ Damansara"},
+  // SUBANG / PJ
+  {n:"Village Park Restaurant",e:"🍛",area:["Subang Jaya","Petaling Jaya","Damansara"],tags:["Nasi Lemak","马来餐","著名"],vibe:["restaurant"],cuisine:["malay"],occ:["solo","family","friends","colleagues"],bmin:10,bmax:28,r:"4.4",desc:"大马最著名的 Nasi Lemak 之一，Damansara Uptown 老字号，周末人龙长。",hi:"配炸鸡腿版本 RM16，值得等",price:"RM 10–25",s:"Village Park Nasi Lemak Damansara"},
+  {n:"Murni Discovery SS2",e:"🫓",area:["Subang Jaya","Petaling Jaya","SS2"],tags:["Mamak","24小时","Murtabak"],vibe:["mamak"],cuisine:["indian","fusion"],occ:["solo","friends","family"],bmin:8,bmax:35,r:"4.1",desc:"SS2 著名 24小时 Mamak，Murtabak 和 Maggi Goreng 出名，深夜聚餐首选。",hi:"Maggi Goreng Cheese 是招牌，必点！",price:"RM 8–30",s:"Murni Discovery SS2"},
+  {n:"PJ Section 17 Curry Mee",e:"🍜",area:["Petaling Jaya","PJ","Section 17"],tags:["咖喱叻沙","华人美食","著名"],vibe:["kopitiam"],cuisine:["chinese"],occ:["solo","friends","family"],bmin:8,bmax:20,r:"4.5",desc:"PJ Section 17 最著名咖喱面，汤底浓郁，配料丰富，全国必朝圣。",hi:"早上去！10 时前卖完",price:"RM 8–15",s:"PJ Section 17 Curry Mee"},
+  {n:"Tiger CKT Taman Paramount",e:"🍜",area:["Petaling Jaya","Taman Paramount","PJ"],tags:["炒粿条","华人美食","老字号"],vibe:["kopitiam"],cuisine:["chinese"],occ:["solo","friends","family"],bmin:8,bmax:18,r:"4.4",desc:"Taman Paramount 著名炒粿条，镬气十足，蚶粒饱满，本地人早餐排队去。",hi:"加蚶！加蛋！不然就不正宗",price:"RM 8–15",s:"Tiger Char Kway Teow Taman Paramount"},
+  {n:"Fatty Crab PJ",e:"🦀",area:["Petaling Jaya","PJ","Taman Megah"],tags:["海鲜","螃蟹","聚餐"],vibe:["restaurant","alfresco"],cuisine:["chinese"],occ:["family","birthday","friends"],bmin:60,bmax:180,r:"4.2",desc:"PJ 老字号海鲜餐厅，奶油螃蟹是招牌，周末需预订，聚餐必去。",hi:"叫多些馒头来蘸奶油蟹汁",price:"RM 80–160 per pax",s:"Fatty Crab PJ"},
+  // BANGSAR / KL
+  {n:"Sri Nirwana Maju",e:"🍛",area:["Bangsar","KL"],tags:["印度餐","Banana Leaf","著名"],vibe:["restaurant"],cuisine:["indian"],occ:["family","friends","solo","colleagues"],bmin:15,bmax:50,r:"4.3",desc:"Bangsar 最知名 Banana Leaf Rice，米饭配多种咖喱和 papadum，必去！",hi:"米饭和咖喱可以免费续，记得叫！",price:"RM 18–40",s:"Sri Nirwana Maju Bangsar"},
+  {n:"Feeka Coffee Roasters",e:"☕",area:["Bangsar","Bukit Bintang","KL"],tags:["Cafe","精品咖啡","打卡"],vibe:["cafe"],cuisine:["western","healthy"],occ:["solo","couple","friends"],bmin:18,bmax:60,r:"4.4",desc:"KL 知名精品咖啡馆，手冲咖啡配简餐，装潢时尚，打卡和独自工作的好去处。",hi:"Iced Magic（牛奶咖啡）是招牌，必点",price:"RM 18–45",s:"Feeka Coffee Roasters KL"},
+  {n:"Bijan Bar & Restaurant",e:"🍛",area:["Bangsar","Bukit Ceylon","KL"],tags:["马来餐","Fine Dining","精致"],vibe:["finedining","restaurant"],cuisine:["malay"],occ:["couple","business","birthday","graduation"],bmin:80,bmax:200,r:"4.5",desc:"KL 最精致的马来料理餐厅，Rendang 和 Gulai 是必点。",hi:"提前预订，周末晚上位置很紧",price:"RM 90–180 per pax",s:"Bijan Bar Restaurant KL"},
+  {n:"Haidilao KLCC",e:"🫕",area:["KLCC","Bukit Bintang","KL"],tags:["火锅","聚餐","顶级"],vibe:["restaurant"],cuisine:["chinese"],occ:["family","friends","birthday","couple"],bmin:60,bmax:150,r:"4.5",desc:"KLCC 顶级火锅，服务无微不至，等位有免费小食和娱乐，值得等！",hi:"擀面条表演必看，提前预约省等",price:"RM 60–120 per pax",s:"Haidilao KLCC"},
+  {n:"Marini's on 57",e:"✨",area:["KLCC","KL"],tags:["Fine Dining","Rooftop","顶级"],vibe:["finedining","rooftop"],cuisine:["italian","western"],occ:["couple","business","birthday"],bmin:150,bmax:500,r:"4.4",desc:"57楼顶层意大利餐厅，俯瞰 KLCC 双峰塔，美食与景色都是顶级体验。",hi:"日落时分入座，景色最美",price:"RM 180–400 per pax",s:"Marini's on 57 KLCC"},
+  // KEPONG
+  {n:"Kepong Famous Curry Mee",e:"🍜",area:["Kepong","KL"],tags:["咖喱叻沙","著名","华人美食"],vibe:["kopitiam"],cuisine:["chinese"],occ:["solo","friends","family"],bmin:7,bmax:18,r:"4.3",desc:"Kepong 老字号咖喱面，汤底香浓，配料鲜嫩，是 Kepong 人的集体记忆。",hi:"加卤蛋和豆腐泡，完美",price:"RM 7–15",s:"Kepong Curry Mee Famous"},
+  {n:"Dim Sum Kepong",e:"🥟",area:["Kepong","KL"],tags:["点心","华人美食","早午餐"],vibe:["restaurant","kopitiam"],cuisine:["chinese","dimsum"],occ:["family","friends","colleagues"],bmin:15,bmax:50,r:"4.3",desc:"Kepong 著名点心餐厅，种类齐全新鲜，虾饺烧卖皮薄馅足，周末需早点去。",hi:"早上 8 时到才有最多选择",price:"RM 20–45 per pax",s:"Dim Sum Restaurant Kepong"},
+  // CHERAS
+  {n:"Lucky Star Wantan Mee",e:"🍜",area:["Cheras","Taman Connaught"],tags:["云吞面","华人美食","老字号"],vibe:["kopitiam"],cuisine:["chinese"],occ:["solo","family","friends"],bmin:7,bmax:18,r:"4.3",desc:"Taman Connaught 人气云吞面，手工云吞饱满，汤底清甜，Cheras 人的早餐选择。",hi:"干捞版更受欢迎，加叉烧",price:"RM 7–15",s:"Lucky Star Wantan Mee Cheras"},
+  // IPOH
+  {n:"Cowan Street Hor Fun",e:"🍜",area:["Ipoh","Perak"],tags:["怡保河粉","白切鸡","著名"],vibe:["kopitiam"],cuisine:["chinese"],occ:["solo","family","friends"],bmin:8,bmax:20,r:"4.5",desc:"怡保著名 Hor Fun 档，水质好造就嫩滑河粉，配白切鸡丝，清爽无比。",hi:"要加 Bean Sprout，是怡保标配",price:"RM 8–16",s:"Cowan Street Hor Fun Ipoh"},
+  {n:"Foh San Dim Sum",e:"🥟",area:["Ipoh","Perak"],tags:["点心","著名","怡保"],vibe:["restaurant"],cuisine:["chinese","dimsum"],occ:["family","friends"],bmin:15,bmax:50,r:"4.5",desc:"怡保最著名点心餐厅，全马朝圣级！虾饺皮薄、叉烧酥完美。",hi:"7时前到才不用等",price:"RM 20–45 per pax",s:"Foh San Dim Sum Ipoh"},
+  // PENANG
+  {n:"Air Itam Asam Laksa",e:"🍲",area:["Penang","Air Itam","Georgetown"],tags:["Asam Laksa","槟城","著名"],vibe:["kopitiam","foodcourt"],cuisine:["malay"],occ:["solo","friends","family"],bmin:5,bmax:12,r:"4.5",desc:"槟城最正宗的 Asam Laksa，酸辣鱼汤底，名列世界十大美食！",hi:"必加虾膏（Petis），不加就不正宗",price:"RM 5–10",s:"Air Itam Laksa Penang"},
+  {n:"Hameed Pata CKT",e:"🍜",area:["Penang","Georgetown"],tags:["炒粿条","槟城","著名"],vibe:["foodcourt","kopitiam"],cuisine:["chinese"],occ:["solo","friends"],bmin:6,bmax:15,r:"4.5",desc:"槟城最传奇的炒粿条摊，镬气爆棚，蚶粒饱满，全槟城公认最好吃之一。",hi:"加蚶必须！只开晚上",price:"RM 6–13",s:"Hameed Pata CKT Penang"},
+];
+
+// ── SCORING ──────────────────────────────────────────────────
+function score(item,budget,vibes,occ,ff,mart,cuisine){
+  var sc=0;
+  var city=(LOC&&LOC.city||"").toLowerCase();
+  var state=(LOC&&LOC.state||"").toLowerCase();
+  if(item.area){
+    for(var i=0;i<item.area.length;i++){
+      var a=item.area[i].toLowerCase();
+      if(city&&(a.includes(city)||city.includes(a))){sc+=40;break;}
+      else if(state&&a.includes(state.split(" ")[0])){sc+=10;break;}
+    }
+  }
+  if(budget>=item.bmin&&budget<=item.bmax)sc+=10;
+  else if(budget>=item.bmin)sc+=3;
+  if(ff.length&&item.ff){for(var i=0;i<ff.length;i++)if(item.ff.indexOf(ff[i])>=0)sc+=30;}
+  if(mart.length&&item.mart){for(var i=0;i<mart.length;i++)if(item.mart.indexOf(mart[i])>=0)sc+=30;}
+  if(vibes.length){for(var i=0;i<vibes.length;i++)if(item.vibe.indexOf(vibes[i])>=0)sc+=6;}
+  if(cuisine.length){for(var i=0;i<cuisine.length;i++)if(item.cuisine&&item.cuisine.indexOf(cuisine[i])>=0)sc+=6;}
+  if(occ.length){for(var i=0;i<occ.length;i++)if(item.occ.indexOf(occ[i])>=0)sc+=4;}
+  sc+=Math.random()*3;
+  return sc;
+}
+
+// ── SLIDER ───────────────────────────────────────────────────
+var sl=document.getElementById("bslider");
+function updSlider(){
+  var v=+sl.value,mn=+sl.min,mx=+sl.max;
+  var pct=((v-mn)/(mx-mn)*100).toFixed(1);
+  sl.style.background="linear-gradient(to right,var(--a) 0%,var(--a) "+pct+"%,var(--b) "+pct+"%,var(--b) 100%)";
+  document.getElementById("bdisp").innerHTML=(LOC.currency||"RM")+" "+v.toLocaleString()+' <small>/ pax</small>';
+  var t,c,bg,bc;
+  if(pct<3){t="🏪 Kopitiam / Street Food";c="var(--g)";bg="rgba(6,214,160,.1)";bc="rgba(6,214,160,.25)";}
+  else if(pct<10){t="🍱 Food Court / Mamak";c="var(--g)";bg="rgba(6,214,160,.1)";bc="rgba(6,214,160,.25)";}
+  else if(pct<22){t="🍽️ Casual Restaurant";c="var(--a2)";bg="rgba(255,209,102,.1)";bc="rgba(255,209,102,.25)";}
+  else if(pct<45){t="🥩 Mid-Range Dining";c="var(--a2)";bg="rgba(255,209,102,.1)";bc="rgba(255,209,102,.25)";}
+  else if(pct<70){t="✨ Fine Dining";c="var(--a)";bg="rgba(255,107,53,.1)";bc="rgba(255,107,53,.25)";}
+  else{t="🍱 Omakase / Luxury";c="var(--p)";bg="rgba(168,85,247,.1)";bc="rgba(168,85,247,.25)";}
+  var el=document.getElementById("btier");
+  el.textContent=t;el.style.color=c;el.style.background=bg;el.style.borderColor=bc;
+}
+sl.addEventListener("input",updSlider);
+updSlider();
+
+// ── CHIPS ────────────────────────────────────────────────────
+document.querySelectorAll(".chip").forEach(function(b){
+  b.addEventListener("click",function(){b.classList.toggle("on");});
+});
+function getSel(g){
+  return Array.from(document.querySelectorAll('.chip[data-g="'+g+'"].on')).map(function(b){return b.dataset.v;});
+}
+
+// ── FIND FOOD ────────────────────────────────────────────────
+function findFood(){
+  var budget=+sl.value;
+  var vibes=getSel("vibe"),occ=getSel("occ"),ff=getSel("ff"),mart=getSel("mart"),cuisine=getSel("cuisine");
+  var scored=DB.map(function(item){return{item:item,sc:score(item,budget,vibes,occ,ff,mart,cuisine)};});
+  scored.sort(function(a,b){return b.sc-a.sc;});
+  var res=[],used={};
+  for(var i=0;i<scored.length&&res.length<3;i++){
+    if(!used[scored[i].item.n]){res.push(scored[i].item);used[scored[i].item.n]=1;}
+  }
+  renderResults(res);
+}
+
+function renderResults(recs){
+  var base="https://www.google.com/maps/search/";
+  var isEN=LANG==="en";
+  var html='<div class="divhr"></div><div style="font-size:13px;font-weight:800;margin-bottom:12px;">'+(isEN?"Recommended for you ✨":"为你推荐 ✨")+'</div>';
+  html+=recs.map(function(r){
+    var rs=Math.round(+(r.r||4));var stars="";for(var i=0;i<5;i++)stars+=i<rs?"★":"☆";
+    return '<div class="card">'
+      +'<div class="ch">'
+      +'<div class="cn">'+r.n+'</div>'
+      +'<div class="cright"><div class="cstars">'+stars+'</div><div class="crating">'+r.r+' Google</div></div>'
+      +'</div>'
+      +'<div class="carea">📍 '+(r.area?r.area[0]:"")+'</div>'
+      +'<div class="ctags">'+r.tags.map(function(t,i){return '<span class="ctag'+(i===0?" hl":"")+'">'+t+'</span>';}).join("")+'</div>'
+      +'<div class="cdesc">'+r.desc+'</div>'
+      +'<div class="chi">⭐ '+r.hi+'</div>'
+      +'<div class="cft"><div class="cprice">'+r.price+'</div>'
+      +'<a href="'+base+encodeURIComponent(r.s)+'" target="_blank" class="cmap">📍 Google Maps</a>'
+      +'</div></div>';
+  }).join("");
+  document.getElementById("results").innerHTML=html;
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────
+var QD={
+  zh:[
+    {q:"你现在的心情是？",i:"😊",o:["😊 开心，想庆祝一下","😐 普通，随便吃都行","😴 累了，想吃 comfort food"]},
+    {q:"你现在有多饿？",i:"🍽️",o:["🐦 一点点饿，吃小食就够","🙂 正常饿，正常一餐","🐷 超级饿，要吃很多！"]},
+    {q:"想吃热的还是冷的？",i:"🌡️",o:["🔥 热热的，有汤最好","❄️ 冷的，甜品冰淇淋也好","🤷 都可以"]},
+    {q:"今天几个人吃？",i:"👥",o:["🧍 一个人","👫 2–3 人","👨‍👩‍👧 4人或以上"]},
+    {q:"想花多少时间吃饭？",i:"⏰",o:["⚡ 快点，15分钟内","🍽️ 普通，半小时","😌 慢慢来好好享受"]}
+  ],
+  en:[
+    {q:"What's your mood?",i:"😊",o:["😊 Happy, want to celebrate!","😐 Neutral, anything goes","😴 Tired, need comfort food"]},
+    {q:"How hungry are you?",i:"🍽️",o:["🐦 A little, just a snack","🙂 Normal meal","🐷 Starving, bring it all!"]},
+    {q:"Hot or cold?",i:"🌡️",o:["🔥 Hot with soup","❄️ Cold or dessert","🤷 Either is fine"]},
+    {q:"How many people?",i:"👥",o:["🧍 Just me","👫 2–3 people","👨‍👩‍👧 4 or more"]},
+    {q:"How much time?",i:"⏰",o:["⚡ Quick, under 15 mins","🍽️ About 30 mins","😌 Take my time"]}
+  ]
+};
+function openQuiz(){QUIZ_STEP=0;QUIZ_ANS=[];document.getElementById("qmodal").style.display="block";document.body.style.overflow="hidden";renderQuiz();}
+function closeQuiz(){document.getElementById("qmodal").style.display="none";document.body.style.overflow="";}
+function renderQuiz(){
+  var qs=QD[LANG];
+  if(QUIZ_STEP>=qs.length){runQuizResult();return;}
+  var q=qs[QUIZ_STEP],pct=Math.round(QUIZ_STEP/qs.length*100);
+  document.getElementById("qbody").innerHTML=
+    '<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--m);font-weight:600;"><span>'+(LANG==="zh"?"问题 ":"Q ")+(QUIZ_STEP+1)+"/"+qs.length+'</span><span>'+pct+'%</span></div>'
+    +'<div class="qpb"><div class="qpf" style="width:'+pct+'%"></div></div></div>'
+    +'<div class="qqc"><div class="qqi">'+q.i+'</div><div class="qqt">'+q.q+'</div></div>'
+    +'<div class="qos">'+q.o.map(function(o,i){return '<button class="qo" onclick="quizPick('+i+')">'+o+'</button>';}).join("")+'</div>'
+    +(QUIZ_STEP>0?'<button class="qbk" onclick="quizBack()">'+(LANG==="zh"?"← 上一题":"← Back")+'</button>':"");
+}
+function quizPick(i){QUIZ_ANS[QUIZ_STEP]=i;QUIZ_STEP++;renderQuiz();}
+function quizBack(){QUIZ_STEP=Math.max(0,QUIZ_STEP-1);renderQuiz();}
+function runQuizResult(){
+  var budget=+sl.value,a=QUIZ_ANS;
+  var vibes=[],occ=[],extra=[];
+  if(a[1]===0){vibes=["kopitiam","takeaway"];}
+  else if(a[1]===2){vibes=["restaurant"];}
+  if(a[3]===0)occ=["solo"];
+  else if(a[3]===1)occ=["couple","friends"];
+  else occ=["family","friends"];
+  if(a[4]===0){vibes=vibes.concat(["drivethrough","takeaway"]);}
+  else if(a[4]===2){vibes=vibes.concat(["finedining","restaurant"]);}
+  var scored=DB.map(function(item){return{item:item,sc:score(item,budget,vibes,occ,[],[],[])};});
+  scored.sort(function(a,b){return b.sc-a.sc;});
+  var pick=scored[0].item;
+  var isEN=LANG==="en";
+  var rs=Math.round(+(pick.r||4));var stars="";for(var i=0;i<5;i++)stars+=i<rs?"★":"☆";
+  document.getElementById("qbody").innerHTML=
+    '<div style="text-align:center;margin-bottom:16px;">'
+    +'<div style="font-size:56px;margin-bottom:8px;">'+pick.e+'</div>'
+    +'<div style="font-size:10px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">'+(isEN?"✨ Perfect for you!":"✨ 最适合你的一餐")+'</div>'
+    +'<div style="font-size:20px;font-weight:800;">'+pick.n+'</div>'
+    +'<div style="font-size:12px;color:var(--a);font-weight:700;margin-top:4px;">📍 '+(pick.area?pick.area[0]:"")+'</div>'
+    +'<div style="font-size:12px;color:var(--a2);margin-top:4px;">'+stars+' '+pick.r+' Google</div>'
+    +'<div style="font-size:12px;color:var(--g);font-weight:700;margin-top:4px;">'+pick.price+'</div>'
+    +'</div>'
+    +'<div style="background:rgba(168,85,247,.08);border:1.5px solid rgba(168,85,247,.2);border-radius:14px;padding:14px;margin-bottom:12px;">'
+    +'<div style="font-size:13px;line-height:1.7;">'+pick.desc+'</div></div>'
+    +'<div class="chi">⭐ '+pick.hi+'</div>'
+    +'<a href="https://www.google.com/maps/search/'+encodeURIComponent(pick.s)+'" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;background:linear-gradient(135deg,#7c3aed,var(--p));border-radius:12px;color:#fff;text-decoration:none;font-weight:800;font-size:13px;margin-bottom:8px;">📍 '+(isEN?"Open in Google Maps":"在 Google Maps 找")+'</a>'
+    +'<button onclick="openQuiz()" style="width:100%;padding:10px;background:var(--s2);border:1.5px solid var(--b);border-radius:12px;color:var(--m);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">'+(isEN?"🔄 Try again":"🔄 再测一次")+'</button>';
+}
+
+// ── LOCATION PICKER ──────────────────────────────────────────
+var LD={
+  "Malaysia 🇲🇾":{flag:"🇲🇾",name:"马来西亚",currency:"RM",min:5,max:5000,cont:"🌏 Southeast Asia",
+    states:{"Kuala Lumpur":["Bukit Bintang","KLCC","Chow Kit","Kepong","Bangsar","Mid Valley","Mont Kiara","Sri Hartamas","Cheras (KL)","Bukit Jalil","OUG / Kuchai Lama","Sentul","Titiwangsa","Wangsa Maju"],"Selangor":["Petaling Jaya","Subang Jaya","Shah Alam","Klang","Cyberjaya","Sepang","Kajang","Cheras (Selangor)","Ampang","Rawang","Bangi","Puchong","Sunway","Ara Damansara","Kota Damansara","Damansara Damai","Bandar Utama","Batu Caves","Gombak","Serdang","Seri Kembangan","Sungai Buloh","Balakong","Taman Melawati","Selayang"],"Penang":["Georgetown","Bayan Lepas","Bayan Baru","Air Itam","Tanjung Bungah","Batu Ferringhi","Bukit Mertajam","Butterworth","Seberang Jaya"],"Johor":["Johor Bahru","Iskandar Puteri","Skudai","Kulai","Kluang","Batu Pahat","Muar","Pasir Gudang","Ulu Tiram"],"Perak":["Ipoh","Taiping","Teluk Intan","Sitiawan","Kampar"],"Sabah":["Kota Kinabalu","Sandakan","Tawau","Lahad Datu","Semporna"],"Sarawak":["Kuching","Miri","Sibu","Bintulu"],"Negeri Sembilan":["Seremban","Port Dickson","Nilai"],"Melaka":["Bandar Hilir","Ayer Keroh","Alor Gajah"],"Pahang":["Kuantan","Genting Highlands","Cameron Highlands","Bentong"],"Kelantan":["Kota Bharu","Tanah Merah","Gua Musang"],"Terengganu":["Kuala Terengganu","Kemaman","Dungun"],"Kedah":["Alor Setar","Sungai Petani","Kulim","Langkawi"],"Perlis":["Kangar","Arau","Padang Besar"],"Putrajaya":["Presint 1","Presint 8","Presint 9","Presint 11","Presint 15","Presint 16"],"Labuan":["Labuan Town"]}},
+  "Singapore 🇸🇬":{flag:"🇸🇬",name:"新加坡",currency:"SGD",min:5,max:400,cont:"🌏 Southeast Asia",states:{"Central":["Orchard","Marina Bay","Chinatown","Little India","Clarke Quay","Bugis"],"East":["Tampines","Bedok","East Coast","Katong"],"West":["Jurong East","Holland Village"],"North":["Woodlands","Yishun"],"North-East":["Sengkang","Punggol","Serangoon"]}},
+  "Thailand 🇹🇭":{flag:"🇹🇭",name:"泰国",currency:"THB",min:50,max:3000,cont:"🌏 Southeast Asia",states:{"Bangkok":["Sukhumvit","Silom","Siam","Chatuchak","Khao San Road","Thonglor"],"Chiang Mai":["Old City","Nimman","Night Bazaar"],"Phuket":["Patong","Kata","Rawai"],"Pattaya":["Central Pattaya","Jomtien"],"Krabi":["Ao Nang","Railay"]}},
+  "Indonesia 🇮🇩":{flag:"🇮🇩",name:"印尼",currency:"IDR",min:20000,max:500000,cont:"🌏 Southeast Asia",states:{"Bali":["Seminyak","Kuta","Ubud","Canggu","Nusa Dua"],"Jakarta":["SCBD","Kemang","Menteng","Sudirman"],"Yogyakarta":["Malioboro","Kraton"]}},
+  "Vietnam 🇻🇳":{flag:"🇻🇳",name:"越南",currency:"VND",min:30000,max:1000000,cont:"🌏 Southeast Asia",states:{"Ho Chi Minh City":["District 1","Bui Vien","Ben Thanh"],"Hanoi":["Old Quarter","Hoan Kiem"],"Da Nang":["My Khe Beach","Han River"],"Hoi An":["Ancient Town"]}},
+  "Japan 🇯🇵":{flag:"🇯🇵",name:"日本",currency:"¥",min:500,max:30000,cont:"🌏 East Asia",states:{"Tokyo":["Shinjuku","Shibuya","Asakusa","Akihabara","Ginza","Harajuku"],"Osaka":["Dotonbori","Namba","Umeda"],"Kyoto":["Gion","Arashiyama","Fushimi Inari"],"Fukuoka":["Tenjin","Hakata"],"Hokkaido":["Sapporo","Otaru"]}},
+  "South Korea 🇰🇷":{flag:"🇰🇷",name:"韩国",currency:"₩",min:5000,max:100000,cont:"🌏 East Asia",states:{"Seoul":["Myeongdong","Hongdae","Gangnam","Itaewon","Insadong"],"Busan":["Haeundae","Gwangalli"],"Jeju":["Jeju City","Seogwipo"]}},
+  "Taiwan 🇹🇼":{flag:"🇹🇼",name:"台湾",currency:"NT$",min:50,max:3000,cont:"🌏 East Asia",states:{"Taipei":["Ximending","Zhongshan","Xinyi","Shilin"],"Taichung":["Fengjia","West District"],"Kaohsiung":["Lingya","Cijin Island"]}},
+  "Hong Kong 🇭🇰":{flag:"🇭🇰",name:"香港",currency:"HKD",min:30,max:1500,cont:"🌏 East Asia",states:{"HK Island":["Central","Wan Chai","Causeway Bay"],"Kowloon":["Tsim Sha Tsui","Mong Kok","Jordan"],"New Territories":["Sha Tin","Tuen Mun","Sai Kung"]}},
+  "UAE 🇦🇪":{flag:"🇦🇪",name:"阿联酋",currency:"AED",min:20,max:1000,cont:"🕌 Middle East",states:{"Dubai":["Downtown Dubai","Dubai Marina","JBR","Palm Jumeirah","DIFC"],"Abu Dhabi":["Corniche","Yas Island"]}},
+  "UK 🇬🇧":{flag:"🇬🇧",name:"英国",currency:"£",min:8,max:200,cont:"🌍 Europe",states:{"London":["Soho","Covent Garden","Shoreditch","Camden","South Bank","Mayfair"],"Manchester":["Northern Quarter","Ancoats"],"Edinburgh":["Old Town","Leith"]}},
+  "France 🇫🇷":{flag:"🇫🇷",name:"法国",currency:"€",min:8,max:300,cont:"🌍 Europe",states:{"Paris":["Le Marais","Montmartre","Latin Quarter","Bastille"],"Nice":["Vieux-Nice"],"Lyon":["Vieux-Lyon"]}},
+  "Australia 🇦🇺":{flag:"🇦🇺",name:"澳大利亚",currency:"AUD",min:10,max:300,cont:"🌏 Oceania",states:{"Sydney":["CBD","Surry Hills","Bondi","Chinatown Sydney","Burwood"],"Melbourne":["CBD","Fitzroy","St Kilda","Box Hill","Clayton"],"Brisbane":["South Bank","Fortitude Valley"],"Perth":["Fremantle","Northbridge"]}},
+  "USA 🇺🇸":{flag:"🇺🇸",name:"美国",currency:"USD",min:10,max:300,cont:"🌎 North America",states:{"New York":["Manhattan","Brooklyn","Flushing","Chinatown NY"],"Los Angeles":["K-Town","Little Tokyo","Hollywood","Santa Monica"],"San Francisco":["Chinatown SF","Mission","Castro"],"Las Vegas":["The Strip","Downtown Fremont"]}},
+  "India 🇮🇳":{flag:"🇮🇳",name:"印度",currency:"₹",min:50,max:5000,cont:"🌍 South Asia",states:{"Mumbai":["Bandra","Colaba","Lower Parel"],"Delhi":["Khan Market","Hauz Khas","Chandni Chowk"],"Goa":["Panaji","Baga","Anjuna"],"Jaipur":["Pink City","Amer Fort"]}},
+};
+var CONTS={};
+Object.keys(LD).forEach(function(k){var ct=LD[k].cont;if(!CONTS[ct])CONTS[ct]=[];CONTS[ct].push(k);});
+var LSTEP="country",LCKEY="",LSKEY="";
+var _lk=[],_sk=[],_ak=[];
+
+function openLoc(){LSTEP="country";LCKEY="";LSKEY="";document.getElementById("locSearch").value="";document.getElementById("locMod").style.display="block";document.body.style.overflow="hidden";renderLoc();}
+function closeLoc(){document.getElementById("locMod").style.display="none";document.body.style.overflow="";}
+function renderLoc(){
+  var q=document.getElementById("locSearch").value.toLowerCase().trim();
+  var bread=document.getElementById("locBread"),list=document.getElementById("locList"),title=document.getElementById("locModTitle");
+  var isEN=LANG==="en";
+  var bc="";
+  if(LSTEP==="state"||LSTEP==="area")bc+='<button class="lbbtn" onclick="locBack(\'country\')">'+LD[LCKEY].flag+" "+LD[LCKEY].name+"</button>";
+  if(LSTEP==="area"){bc+='<span style="color:var(--m);font-size:12px;">›</span>';bc+='<button class="lbbtn" onclick="locBack(\'state\')">'+LSKEY+"</button>";}
+  bread.innerHTML=bc;
+  if(LSTEP==="country"){
+    title.textContent="📍 "+(isEN?"Select Country":"选择国家");
+    document.getElementById("locSearch").placeholder=isEN?"Search...":"搜索...";
+    var keys=Object.keys(LD).filter(function(k){if(!q)return true;var d=LD[k];return k.toLowerCase().includes(q)||d.name.includes(q)||Object.keys(d.states).some(function(s){return s.toLowerCase().includes(q)||d.states[s].some(function(a){return a.toLowerCase().includes(q);});});});
+    if(q){
+      _lk=keys;
+      list.innerHTML=keys.map(function(k,i){var d=LD[k];return '<div class="litem" onclick="lPick('+i+')"><span class="liflag">'+d.flag+'</span><div style="flex:1"><div class="limain">'+d.name+'</div><div class="lisub">'+d.currency+'</div></div><span class="liarr">›</span></div>';}).join("");
+    }else{
+      _lk=[];
+      var h="";
+      var mk="Malaysia 🇲🇾";var md=LD[mk];
+      h+='<div class="litem" onclick="lPickK(\'Malaysia 🇲🇾\')"><span class="liflag">'+md.flag+'</span><div style="flex:1"><div class="limain">'+md.name+'</div><div class="lisub">'+md.currency+' · '+Object.keys(md.states).length+' states</div></div><span class="liarr">›</span></div>';
+      h+='<div style="height:1px;background:var(--b);margin:6px 0;"></div>';
+      Object.keys(CONTS).forEach(function(ct){
+        h+='<div class="lcont">'+ct+'</div>';
+        CONTS[ct].filter(function(k){return k!==mk;}).forEach(function(k){var d=LD[k];h+='<div class="litem" onclick="lPickK(\''+k.replace(/'/g,"\\'")+'\')"><span class="liflag">'+d.flag+'</span><div style="flex:1"><div class="limain">'+d.name+'</div><div class="lisub">'+d.currency+'</div></div><span class="liarr">›</span></div>';});
+      });
+      list.innerHTML=h;
+    }
+  }else if(LSTEP==="state"){
+    title.textContent="📍 "+(isEN?"Select Region":"选择州属");
+    document.getElementById("locSearch").placeholder=isEN?"Search region...":"搜索州属...";
+    var ss=Object.keys(LD[LCKEY].states).filter(function(s){return !q||s.toLowerCase().includes(q);});
+    _sk=ss;
+    list.innerHTML=ss.map(function(s,i){return '<div class="litem" onclick="lPickS('+i+')"><span class="liico">🗺️</span><div style="flex:1"><div class="limain">'+s+'</div><div class="lisub">'+LD[LCKEY].states[s].length+' areas</div></div><span class="liarr">›</span></div>';}).join("");
+  }else{
+    title.textContent="📍 "+(isEN?"Select Area":"选择地区");
+    document.getElementById("locSearch").placeholder=isEN?"Search area...":"搜索地区...";
+    var as=LD[LCKEY].states[LSKEY].filter(function(a){return !q||a.toLowerCase().includes(q);});
+    _ak=["__all__"].concat(as);
+    var wl=(isEN?"All of ":"整个 ")+LSKEY;
+    var h2='<div class="litem liall" onclick="lPickA(0)"><span class="liico">🌏</span><div class="limain">'+wl+'</div></div>';
+    h2+=as.map(function(a,i){return '<div class="litem" onclick="lPickA('+(i+1)+')"><span class="liico">📍</span><div class="limain">'+a+'</div></div>';}).join("");
+    list.innerHTML=h2;
+  }
+}
+function lPick(i){LCKEY=_lk[i];LSTEP="state";document.getElementById("locSearch").value="";renderLoc();}
+function lPickK(k){LCKEY=k;LSTEP="state";document.getElementById("locSearch").value="";renderLoc();}
+function lPickS(i){LSKEY=_sk[i];LSTEP="area";document.getElementById("locSearch").value="";renderLoc();}
+function lPickA(i){
+  var area=_ak[i];var d=LD[LCKEY];
+  var city=(area==="__all__")?LSKEY:area;
+  LOC={flag:d.flag,name:d.name,state:LSKEY,city:city,currency:d.currency,min:d.min,max:d.max};
+  document.getElementById("locFlag").textContent=d.flag;
+  document.getElementById("locName").textContent=d.name+" · "+LSKEY+" · "+city;
+  sl.min=d.min;sl.max=d.max;sl.value=Math.round(d.min+(d.max-d.min)*0.1);
+  updSlider();closeLoc();
+  document.getElementById("results").innerHTML="";
+}
+function locBack(s){LSTEP=s;document.getElementById("locSearch").value="";renderLoc();}
+
+// ── LANGUAGE ─────────────────────────────────────────────────
+var L18={
+  zh:{logo:"🍜 今天吃什么？",btn:"🌐 EN",locLabel:"目前位置 / Location",locChange:"换地方 ▾",ttl:'帮我找 <span>好吃的</span> 🔥',fbl:"💰 每人预算 Budget Per Pax",fvl:"🏠 用餐环境 Vibe",fol:"👥 场合 Occasion",ffl:"⚡ 快餐 Fast Food",fml:"🏪 便利店 & 超市 Mart",fcl:"🌏 口味偏好 Cuisine",findbtn:"🔍 帮我找餐厅",or:"或者",surprise:"🎲 不知道吃什么？帮我完全决定！",disc:"推荐仅供参考 · 实际价格与营业时间请自行确认 · 祝用餐愉快 😊",qmtitle:"🎲 让我来帮你决定！"},
+  en:{logo:"🍜 What to Eat?",btn:"🌐 中文",locLabel:"Current Location",locChange:"Change ▾",ttl:'Find me something <span>delicious</span> 🔥',fbl:"💰 Budget Per Pax",fvl:"🏠 Dining Vibe",fol:"👥 Occasion",ffl:"⚡ Fast Food",fml:"🏪 Mart & Convenience",fcl:"🌏 Cuisine",findbtn:"🔍 Find Restaurants",or:"or",surprise:"🎲 Can't decide? Let me choose!",disc:"For reference only · Verify prices & hours · Enjoy! 😊",qmtitle:"🎲 Let me decide for you!"}
+};
+function tgLang(){LANG=LANG==="zh"?"en":"zh";applyLang();}
+function applyLang(){
+  var L=L18[LANG];
+  document.getElementById("logo").innerHTML=L.logo;
+  document.getElementById("lbtn").textContent=L.btn;
+  document.getElementById("locLabel").textContent=L.locLabel;
+  document.getElementById("locChgBtn").textContent=L.locChange;
+  document.getElementById("ttl").innerHTML=L.ttl;
+  document.getElementById("fbl").textContent=L.fbl;
+  document.getElementById("fvl").textContent=L.fvl;
+  document.getElementById("fol").textContent=L.fol;
+  document.getElementById("ffl").textContent=L.ffl;
+  document.getElementById("fml").textContent=L.fml;
+  document.getElementById("fcl").textContent=L.fcl;
+  document.getElementById("findbtn").textContent=L.findbtn;
+  document.getElementById("ortxt").textContent=L.or;
+  document.getElementById("disc").textContent=L.disc;
+  document.getElementById("qmtitle").textContent=L.qmtitle;
+  document.querySelector(".bpu").textContent=L.surprise;
+  updSlider();
+}
+</script>
+</body>
+</html>
